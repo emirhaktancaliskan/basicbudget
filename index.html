@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bütçe & Kart Takip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --surface2: #f0efe9;
+  --border: #e2e0d8;
+  --border2: #ccc9bc;
+  --text: #1a1917;
+  --text2: #6b6860;
+  --text3: #9c9a93;
+  --green: #2d6a4f;
+  --green-bg: #eaf4ee;
+  --green-mid: #95c9aa;
+  --red: #8b2a2a;
+  --red-bg: #faeaea;
+  --red-mid: #d4807f;
+  --blue: #1e3f6e;
+  --blue-bg: #e8f0f9;
+  --blue-mid: #7aabd4;
+  --amber: #7a4a0a;
+  --amber-bg: #fdf3e3;
+  --amber-mid: #e8b96a;
+  --purple: #4a2d8a;
+  --purple-bg: #f0ebfc;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 5px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.shell {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+}
+
+.header {
+  margin-bottom: 28px;
+}
+.header-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.app-title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  color: var(--text);
+}
+.app-date {
+  font-size: 12px;
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+  padding-bottom: 3px;
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 5px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+}
+.nav-btn {
+  flex: 1;
+  padding: 9px 8px;
+  border: none;
+  background: none;
+  border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: background .15s, color .15s;
+}
+.nav-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+.nav-btn:hover { background: var(--surface2); color: var(--text); }
+.nav-btn.active { background: var(--text); color: #fff; }
+
+.page { display: none; }
+.page.active { display: block; }
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.metric {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.metric-icon {
+  width: 32px; height: 32px;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 12px;
+}
+.metric-icon svg { width: 16px; height: 16px; }
+.metric-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text3);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.metric-val {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  font-family: 'DM Mono', monospace;
+}
+.c-red { color: var(--red); }
+.c-green { color: var(--green); }
+.c-blue { color: var(--blue); }
+.c-amber { color: var(--amber); }
+.c-purple { color: var(--purple); }
+.c-text2 { color: var(--text2); }
+.bg-red { background: var(--red-bg); }
+.bg-green { background: var(--green-bg); }
+.bg-blue { background: var(--blue-bg); }
+.bg-amber { background: var(--amber-bg); }
+.bg-purple { background: var(--purple-bg); }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.card-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card-icon {
+  width: 34px; height: 34px;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.card-icon svg { width: 17px; height: 17px; }
+.card-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.card-sub { font-size: 12px; color: var(--text3); }
+.total-pill {
+  font-size: 12px;
+  font-weight: 600;
+  font-family: 'DM Mono', monospace;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+thead th {
+  padding: 9px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text3);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  text-align: left;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+}
+tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #faf9f6; }
+td { padding: 0; }
+.cell {
+  padding: 9px 16px;
+  display: flex;
+  align-items: center;
+}
+.inp {
+  background: none;
+  border: none;
+  font-size: 13px;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--text);
+  width: 100%;
+  outline: none;
+  padding: 0;
+}
+.inp.mono { font-family: 'DM Mono', monospace; }
+.inp:focus { color: var(--text); }
+.inp.r { text-align: right; }
+.inp.c { text-align: center; }
+.inp[type=number] { -moz-appearance: textfield; }
+.inp[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+.inp[type=date] { cursor: pointer; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+.badge svg { width: 10px; height: 10px; }
+.b-green { background: var(--green-bg); color: var(--green); }
+.b-red { background: var(--red-bg); color: var(--red); }
+.b-blue { background: var(--blue-bg); color: var(--blue); }
+.b-amber { background: var(--amber-bg); color: var(--amber); }
+.b-gray { background: var(--surface2); color: var(--text2); }
+
+.bar-track {
+  width: 52px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+.bar-fill { height: 100%; border-radius: 2px; transition: width .3s; }
+
+.add-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  font-size: 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  color: var(--text3);
+  cursor: pointer;
+  border: none;
+  background: none;
+  width: 100%;
+  border-top: 1px solid var(--border);
+  transition: color .15s, background .15s;
+}
+.add-row:hover { color: var(--text); background: var(--surface2); }
+.add-row svg { width: 14px; height: 14px; }
+
+.del {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text3);
+  padding: 4px;
+  border-radius: var(--radius-xs);
+  display: flex;
+  align-items: center;
+  transition: color .15s, background .15s;
+}
+.del:hover { color: var(--red); background: var(--red-bg); }
+.del svg { width: 14px; height: 14px; }
+
+select.inp { cursor: pointer; }
+
+.kk-item {
+  display: flex;
+  align-items: center;
+  padding: 11px 18px;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+  transition: background .1s;
+}
+.kk-item:last-child { border-bottom: none; }
+.kk-item:hover { background: #faf9f6; }
+.kk-name { font-weight: 500; flex: 1; font-size: 13px; }
+.kk-meta { font-size: 12px; color: var(--text3); font-family: 'DM Mono', monospace; min-width: 80px; text-align: center; }
+.kk-borc { font-family: 'DM Mono', monospace; font-weight: 600; color: var(--red); font-size: 13px; min-width: 110px; text-align: right; }
+
+.net-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.net-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.net-row:last-child {
+  border-bottom: none;
+  background: var(--surface2);
+  font-size: 16px;
+  font-weight: 600;
+}
+.net-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text2);
+}
+.net-label svg { width: 16px; height: 16px; }
+.net-val {
+  font-family: 'DM Mono', monospace;
+  font-weight: 600;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 20px 0;
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="header">
+    <div class="header-top">
+      <div class="app-title">Bütçe & Kart Takip</div>
+      <div class="app-date" id="today-date"></div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showTab('borc')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg>
+      Kartlar
+    </button>
+    <button class="nav-btn" onclick="showTab('gelir')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+      Gelir
+    </button>
+    <button class="nav-btn" onclick="showTab('gider')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Giderler
+    </button>
+    <button class="nav-btn" onclick="showTab('ozet')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Özet
+    </button>
+  </nav>
+
+  <!-- KARTLAR -->
+  <div id="page-borc" class="page active">
+    <div class="metrics" id="borc-metrics"></div>
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="card-icon bg-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--blue)"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg>
+          </div>
+          <div>
+            <div class="card-title">Kredi kartları</div>
+            <div class="card-sub">Tüm kartlarını buradan yönet</div>
+          </div>
+        </div>
+        <div class="total-pill c-red" id="b-total-pill">₺0,00</div>
+      </div>
+      <table>
+        <thead><tr>
+          <th style="width:22%">Kart adı</th>
+          <th style="width:15%;text-align:right">Limit</th>
+          <th style="width:15%;text-align:right">Borç</th>
+          <th style="width:16%;text-align:center">Kesim tarihi</th>
+          <th style="width:13%;text-align:center">Son ödeme</th>
+          <th style="width:14%;text-align:center">Kullanım</th>
+          <th style="width:5%"></th>
+        </tr></thead>
+        <tbody id="borc-body"></tbody>
+      </table>
+      <button class="add-row" onclick="addKart()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Kart ekle
+      </button>
+    </div>
+  </div>
+
+  <!-- GELİR -->
+  <div id="page-gelir" class="page">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="card-icon bg-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--green)"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+          </div>
+          <div>
+            <div class="card-title">Mevcut bütçe</div>
+            <div class="card-sub">Eldeki para</div>
+          </div>
+        </div>
+        <div class="total-pill c-green" id="mb-total-pill">₺0,00</div>
+      </div>
+      <table>
+        <thead><tr>
+          <th style="width:30%">Kaynak</th>
+          <th style="width:22%;text-align:right">Tutar</th>
+          <th style="width:22%;text-align:center">Tarih</th>
+          <th style="width:22%">Not</th>
+          <th style="width:4%"></th>
+        </tr></thead>
+        <tbody id="mb-body"></tbody>
+      </table>
+      <button class="add-row" onclick="addMb()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Ekle
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="card-icon bg-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--blue)"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+          <div>
+            <div class="card-title">Gelecek para</div>
+            <div class="card-sub">Beklenen ödemeler</div>
+          </div>
+        </div>
+        <div class="total-pill c-blue" id="gp-total-pill">₺0,00</div>
+      </div>
+      <table>
+        <thead><tr>
+          <th style="width:26%">Kaynak</th>
+          <th style="width:18%;text-align:right">Beklenen</th>
+          <th style="width:18%;text-align:center">Tarih</th>
+          <th style="width:16%;text-align:center">Durum</th>
+          <th style="width:18%">Not</th>
+          <th style="width:4%"></th>
+        </tr></thead>
+        <tbody id="gp-body"></tbody>
+      </table>
+      <button class="add-row" onclick="addGp()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Ekle
+      </button>
+    </div>
+  </div>
+
+  <!-- GİDERLER -->
+  <div id="page-gider" class="page">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="card-icon bg-amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--amber)"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+          </div>
+          <div>
+            <div class="card-title">Abonelikler</div>
+            <div class="card-sub">Aylık tekrarlayan ödemeler</div>
+          </div>
+        </div>
+        <div class="total-pill c-amber" id="ab-total-pill">₺0,00</div>
+      </div>
+      <table>
+        <thead><tr>
+          <th style="width:26%">Abonelik</th>
+          <th style="width:18%;text-align:right">Aylık tutar</th>
+          <th style="width:18%;text-align:center">Yenileme</th>
+          <th style="width:16%;text-align:center">Durum</th>
+          <th style="width:18%">Not</th>
+          <th style="width:4%"></th>
+        </tr></thead>
+        <tbody id="ab-body"></tbody>
+      </table>
+      <button class="add-row" onclick="addAb()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Ekle
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="card-icon bg-red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--red)"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg>
+          </div>
+          <div>
+            <div class="card-title">Kredi kartı borçları</div>
+            <div class="card-sub">Kartlar sekmesinden otomatik</div>
+          </div>
+        </div>
+        <div class="total-pill c-red" id="kk-total-pill">₺0,00</div>
+      </div>
+      <div id="kk-list"></div>
+    </div>
+  </div>
+
+  <!-- ÖZET -->
+  <div id="page-ozet" class="page">
+    <div class="metrics" id="ozet-metrics"></div>
+    <div class="net-section">
+      <div id="net-rows"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const TL = n => '₺' + Math.abs(n).toLocaleString('tr-TR', {minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtD = s => { if(!s) return '—'; return new Date(s).toLocaleDateString('tr-TR'); };
+const addDays = (s,n) => { if(!s) return ''; const d=new Date(s); d.setDate(d.getDate()+n); return d.toISOString().split('T')[0]; };
+
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('tr-TR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+const LS_KEY = 'butce_takip_v1';
+const DEFAULT_S = {
+  nid: 50,
+  kartlar:[
+    {id:1,ad:'Enpara Kişisel',limit:287850,borc:19932.58,kesim:'2026-06-02'},
+    {id:2,ad:'ING Bonus',limit:200000,borc:3649.65,kesim:'2026-05-25'},
+    {id:3,ad:'Enpara Şirket',limit:374200,borc:9091.31,kesim:'2026-05-25'},
+    {id:4,ad:'Yapı Kredi World',limit:217600,borc:4747.37,kesim:'2026-06-14'},
+  ],
+  mb:[
+    {id:1,kaynak:'Maaş',tutar:0,tarih:'',not:''},
+    {id:2,kaynak:'Diğer',tutar:0,tarih:'',not:''},
+  ],
+  gp:[
+    {id:1,kaynak:'Maaş (gelecek ay)',tutar:0,tarih:'',durum:'Bekleniyor',not:''},
+    {id:2,kaynak:'Diğer',tutar:0,tarih:'',durum:'Bekleniyor',not:''},
+  ],
+  ab:[
+    {id:1,ad:'Netflix',tutar:0,yenileme:'',durum:'Aktif',not:''},
+    {id:2,ad:'Spotify',tutar:0,yenileme:'',durum:'Aktif',not:''},
+    {id:3,ad:'YouTube Premium',tutar:0,yenileme:'',durum:'Aktif',not:''},
+    {id:4,ad:'Diğer',tutar:0,yenileme:'',durum:'Aktif',not:''},
+  ]
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_S));
+}
+function saveState() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch(e) {}
+}
+
+const S = loadState();
+let nid = S.nid || 50;
+
+const svgDel = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>`;
+const svgCheck = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`;
+const svgWarn = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+const svgClock = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+const svgPlus = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`;
+
+function durumBadge(k) {
+  if (k.borc === 0) return `<span class="badge b-green">${svgCheck}Ödendi</span>`;
+  const son = addDays(k.kesim, 10);
+  if (son && new Date(son) < new Date()) return `<span class="badge b-red">${svgWarn}Gecikmiş</span>`;
+  return `<span class="badge b-blue">${svgClock}Bekliyor</span>`;
+}
+
+function pctBar(borc, limit) {
+  const p = limit ? Math.min(100, Math.round(borc / limit * 100)) : 0;
+  const c = p > 75 ? 'var(--red-mid)' : p > 50 ? 'var(--amber-mid)' : 'var(--green-mid)';
+  return `<div style="display:flex;align-items:center;gap:6px;justify-content:center">
+    <div class="bar-track"><div class="bar-fill" style="width:${p}%;background:${c}"></div></div>
+    <span style="font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;min-width:30px">${p}%</span>
+  </div>`;
+}
+
+function metricCard(iconSvg,bgClass,textClass,label,val) {
+  return `<div class="metric">
+    <div class="metric-icon ${bgClass}" style="color:currentColor">${iconSvg}</div>
+    <div class="metric-label">${label}</div>
+    <div class="metric-val ${textClass}">${val}</div>
+  </div>`;
+}
+
+const icons = {
+  card: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg>`,
+  money: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+  limit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+  donut: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>`,
+  up: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>`,
+  down: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>`,
+  scale: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="3" x2="12" y2="21"/><path d="M3 9l9-7 9 7"/><path d="M3 15l9 7 9-7"/></svg>`,
+  wallet: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>`,
+  cal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+  tv: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>`,
+};
+
+function inp(val, onch, cls='', type='text', ph='') {
+  const mono = (type==='number') ? ' mono' : '';
+  const ev = (type==='number' || type==='text') ? 'onchange' : 'oninput';
+  return `<div class="cell"><input class="inp${mono} ${cls}" type="${type}" value="${val}" placeholder="${ph}" ${ev}="${onch}" onblur="${onch}"></div>`;
+}
+
+function renderBorc() {
+  const total = S.kartlar.reduce((s,k)=>s+k.borc, 0);
+  const totLim = S.kartlar.reduce((s,k)=>s+k.limit, 0);
+  const pct = totLim ? Math.round(total/totLim*100) : 0;
+  document.getElementById('b-total-pill').textContent = TL(total);
+  const pc = pct>75?'c-red':pct>50?'c-amber':'c-green';
+  const pb = pct>75?'bg-red':pct>50?'bg-amber':'bg-green';
+  document.getElementById('borc-metrics').innerHTML =
+    metricCard(icons.money,'bg-red','c-red','Toplam borç', TL(total)) +
+    metricCard(icons.limit,'bg-blue','c-blue','Toplam limit', TL(totLim)) +
+    metricCard(icons.donut,pb,pc,'Kullanım oranı', pct+'%') +
+    metricCard(icons.card,'bg-purple','c-purple','Kart sayısı', S.kartlar.length);
+  document.getElementById('borc-body').innerHTML = S.kartlar.map(k=>`<tr>
+    <td>${inp(k.ad,`upK(${k.id},'ad',this.value)`,'')}</td>
+    <td>${inp(k.limit,`upK(${k.id},'limit',+this.value)`,'r','number')}</td>
+    <td>${inp(k.borc,`upK(${k.id},'borc',+this.value)`,'r','number')}</td>
+    <td><div class="cell" style="justify-content:center"><input class="inp c" type="date" value="${k.kesim}" onchange="upK(${k.id},'kesim',this.value)" style="font-family:'DM Mono',monospace;font-size:12px"></div></td>
+    <td><div class="cell" style="justify-content:center;font-size:12px;color:var(--text3);font-family:'DM Mono',monospace">${fmtD(addDays(k.kesim,10))}</div></td>
+    <td>${pctBar(k.borc,k.limit)}</td>
+    <td><div class="cell"><button class="del" onclick="delK(${k.id})" aria-label="Sil">${svgDel}</button></div></td>
+  </tr>`).join('');
+}
+
+function renderGelir() {
+  const mbT = S.mb.reduce((s,m)=>s+m.tutar, 0);
+  const gpT = S.gp.reduce((s,g)=>s+g.tutar, 0);
+  document.getElementById('mb-total-pill').textContent = TL(mbT);
+  document.getElementById('gp-total-pill').textContent = TL(gpT);
+  document.getElementById('mb-body').innerHTML = S.mb.map(m=>`<tr>
+    <td>${inp(m.kaynak,`upMb(${m.id},'kaynak',this.value)`)}</td>
+    <td>${inp(m.tutar,`upMb(${m.id},'tutar',+this.value)`,'r','number')}</td>
+    <td><div class="cell" style="justify-content:center"><input class="inp c" type="date" value="${m.tarih}" onchange="upMb(${m.id},'tarih',this.value)" style="font-family:'DM Mono',monospace;font-size:12px"></div></td>
+    <td>${inp(m.not,`upMb(${m.id},'not',this.value)`,'','text','Not...')}</td>
+    <td><div class="cell"><button class="del" onclick="delMb(${m.id})" aria-label="Sil">${svgDel}</button></div></td>
+  </tr>`).join('');
+  document.getElementById('gp-body').innerHTML = S.gp.map(g=>`<tr>
+    <td>${inp(g.kaynak,`upGp(${g.id},'kaynak',this.value)`)}</td>
+    <td>${inp(g.tutar,`upGp(${g.id},'tutar',+this.value)`,'r','number')}</td>
+    <td><div class="cell" style="justify-content:center"><input class="inp c" type="date" value="${g.tarih}" onchange="upGp(${g.id},'tarih',this.value)" style="font-family:'DM Mono',monospace;font-size:12px"></div></td>
+    <td><div class="cell" style="justify-content:center"><select class="inp c" style="cursor:pointer;font-size:13px" onchange="upGp(${g.id},'durum',this.value)">
+      <option ${g.durum==='Bekleniyor'?'selected':''}>Bekleniyor</option>
+      <option ${g.durum==='Geldi'?'selected':''}>Geldi</option>
+      <option ${g.durum==='İptal'?'selected':''}>İptal</option>
+    </select></div></td>
+    <td>${inp(g.not,`upGp(${g.id},'not',this.value)`,'','text','Not...')}</td>
+    <td><div class="cell"><button class="del" onclick="delGp(${g.id})" aria-label="Sil">${svgDel}</button></div></td>
+  </tr>`).join('');
+}
+
+function renderGider() {
+  const abT = S.ab.reduce((s,a)=>s+(a.durum!=='İptal'?a.tutar:0), 0);
+  const kkT = S.kartlar.reduce((s,k)=>s+k.borc, 0);
+  document.getElementById('ab-total-pill').textContent = TL(abT);
+  document.getElementById('kk-total-pill').textContent = TL(kkT);
+  document.getElementById('ab-body').innerHTML = S.ab.map(a=>`<tr>
+    <td>${inp(a.ad,`upAb(${a.id},'ad',this.value)`)}</td>
+    <td>${inp(a.tutar,`upAb(${a.id},'tutar',+this.value)`,'r','number')}</td>
+    <td><div class="cell" style="justify-content:center"><input class="inp c" type="date" value="${a.yenileme}" onchange="upAb(${a.id},'yenileme',this.value)" style="font-family:'DM Mono',monospace;font-size:12px"></div></td>
+    <td><div class="cell" style="justify-content:center"><select class="inp c" style="cursor:pointer;font-size:13px" onchange="upAb(${a.id},'durum',this.value)">
+      <option ${a.durum==='Aktif'?'selected':''}>Aktif</option>
+      <option ${a.durum==='Pasif'?'selected':''}>Pasif</option>
+      <option ${a.durum==='İptal'?'selected':''}>İptal</option>
+    </select></div></td>
+    <td>${inp(a.not,`upAb(${a.id},'not',this.value)`,'','text','Not...')}</td>
+    <td><div class="cell"><button class="del" onclick="delAb(${a.id})" aria-label="Sil">${svgDel}</button></div></td>
+  </tr>`).join('');
+  document.getElementById('kk-list').innerHTML = S.kartlar.map(k=>{
+    const son = addDays(k.kesim,10);
+    const late = son && new Date(son)<new Date();
+    const badge = k.borc===0?`<span class="badge b-green">${svgCheck}Ödendi</span>`:late?`<span class="badge b-red">${svgWarn}Gecikmiş</span>`:`<span class="badge b-blue">${svgClock}Bekliyor</span>`;
+    return `<div class="kk-item">
+      <div class="kk-name">${k.ad}</div>
+      <div class="kk-meta">${fmtD(son)}</div>
+      <div style="min-width:90px;text-align:center">${badge}</div>
+      <div class="kk-borc">${TL(k.borc)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderOzet() {
+  const mbT = S.mb.reduce((s,m)=>s+m.tutar,0);
+  const gpT = S.gp.reduce((s,g)=>s+g.tutar,0);
+  const abT = S.ab.reduce((s,a)=>s+(a.durum!=='İptal'?a.tutar:0),0);
+  const kkT = S.kartlar.reduce((s,k)=>s+k.borc,0);
+  const gelir = mbT+gpT, gider = abT+kkT, net = gelir-gider;
+  const nc = net>=0?'c-green':'c-red', nb = net>=0?'bg-green':'bg-red';
+  document.getElementById('ozet-metrics').innerHTML =
+    metricCard(icons.up,'bg-green','c-green','Toplam gelir',TL(gelir)) +
+    metricCard(icons.down,'bg-red','c-red','Toplam gider',TL(gider)) +
+    metricCard(icons.scale,nb,nc,'Net durum',(net<0?'–':'')+TL(net));
+  const rows = [
+    {icon:icons.wallet, label:'Mevcut bütçe', val:TL(mbT), cls:'c-green'},
+    {icon:icons.cal, label:'Gelecek para', val:TL(gpT), cls:'c-blue'},
+    {icon:icons.tv, label:'Abonelikler', val:'–'+TL(abT), cls:'c-amber'},
+    {icon:icons.card, label:'Kredi kartı borçları', val:'–'+TL(kkT), cls:'c-red'},
+    {icon:icons.scale, label:'Net', val:(net<0?'–':'')+TL(net), cls:nc},
+  ];
+  document.getElementById('net-rows').innerHTML = rows.map((r,i)=>`
+    <div class="net-row" ${i===rows.length-1?'style="font-weight:600"':''}>
+      <span class="net-label ${i===rows.length-1?'':'c-text2'}">
+        <span style="opacity:.7">${r.icon}</span>${r.label}
+      </span>
+      <span class="net-val ${r.cls}">${r.val}</span>
+    </div>`).join('');
+}
+
+function showTab(name) {
+  ['borc','gelir','gider','ozet'].forEach((n,i)=>{
+    document.getElementById('page-'+n).classList.toggle('active',n===name);
+    document.querySelectorAll('.nav-btn')[i].classList.toggle('active',n===name);
+  });
+  render();
+}
+
+function render() {
+  S.nid = nid;
+  saveState();
+  const id = document.querySelector('.page.active').id.replace('page-','');
+  if(id==='borc') renderBorc();
+  else if(id==='gelir') renderGelir();
+  else if(id==='gider') renderGider();
+  else renderOzet();
+}
+
+function upK(id,k,v){const o=S.kartlar.find(x=>x.id===id);if(o)o[k]=v;render();}
+function delK(id){if(!confirm('Bu kartı silmek istediğine emin misin?'))return;S.kartlar=S.kartlar.filter(x=>x.id!==id);render();}
+function addKart(){S.kartlar.push({id:nid++,ad:'Yeni kart',limit:0,borc:0,kesim:''});render();}
+function upMb(id,k,v){const o=S.mb.find(x=>x.id===id);if(o)o[k]=v;render();}
+function delMb(id){S.mb=S.mb.filter(x=>x.id!==id);render();}
+function addMb(){S.mb.push({id:nid++,kaynak:'Yeni gelir',tutar:0,tarih:'',not:''});render();}
+function upGp(id,k,v){const o=S.gp.find(x=>x.id===id);if(o)o[k]=v;render();}
+function delGp(id){S.gp=S.gp.filter(x=>x.id!==id);render();}
+function addGp(){S.gp.push({id:nid++,kaynak:'Yeni gelir',tutar:0,tarih:'',durum:'Bekleniyor',not:''});render();}
+function upAb(id,k,v){const o=S.ab.find(x=>x.id===id);if(o)o[k]=v;render();}
+function delAb(id){S.ab=S.ab.filter(x=>x.id!==id);render();}
+function addAb(){S.ab.push({id:nid++,ad:'Yeni abonelik',tutar:0,yenileme:'',durum:'Aktif',not:''});render();}
+
+render();
+</script>
+</body>
+</html>
